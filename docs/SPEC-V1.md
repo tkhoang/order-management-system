@@ -57,4 +57,3 @@ CRÉÉE ──► EXPÉDIÉE ──► LIVRÉE
 
 ## 7. Questions ouvertes
 - Faut-il une entité Client (réutilisable entre commandes) ou un simple destinataire par commande ?
-- Statut ANNULÉE : à garder en V1 ?
