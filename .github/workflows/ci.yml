@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -20,5 +21,22 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Lint
         run: ./gradlew ktlintCheck
-      - name: Build et tests
+      - name: Build, unit tests and BDD scenarios
         run: ./gradlew build
+      - name: Upload Cucumber report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report
+          path: build/reports/cucumber/
+          if-no-files-found: ignore
+
+  test-immutability:
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'test-change-approved')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Existing tests are unchanged
+        run: scripts/check-test-immutability.sh "origin/${{ github.base_ref }}"
