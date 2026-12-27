@@ -38,16 +38,15 @@ Feature: Access control
       | was issued by another provider     |
       | was issued for another application |
 
-  @wip
-  Scenario Outline: A user must have exactly one role
-    Given a user "nina" has <roles>
+  Scenario: A user can have several roles
+    Given a user "nina" has the roles OPERATOR and VIEWER
+    When "nina" asks who they are
+    Then the API answers with username "nina" and roles OPERATOR and VIEWER
+
+  Scenario: A user without a role is refused
+    Given a user "nina" has no role
     When "nina" asks who they are
     Then the request is forbidden
-
-    Examples:
-      | roles                        |
-      | no role                      |
-      | the roles MANAGER and VIEWER |
 
   @wip
   Scenario Outline: Only an administrator can create a user account

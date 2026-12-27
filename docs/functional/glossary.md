@@ -4,11 +4,11 @@ Use these terms, and only these, in scenarios, code, and API.
 
 | Term | Definition |
 |---|---|
-| **User** | A person who authenticates to the API. Has exactly one role. |
+| **User** | A person who authenticates to the API. Has one or more roles. |
 | **Role** | `ADMIN`, `MANAGER`, `OPERATOR` or `VIEWER`. Defines allowed actions. |
-| **User account** | A user's identity, credentials and role, held by the identity provider. Created only by an `ADMIN`. |
+| **User account** | A user's identity, credentials and roles, held by the identity provider. Created only by an `ADMIN`. |
 | **Identity provider** | The service that holds user accounts, handles login and issues access tokens (Keycloak). |
-| **Access token** | Short-lived signed proof of a user's identity and role, sent with each API request. |
+| **Access token** | Short-lived signed proof of a user's identity and roles, sent with each API request. |
 | **Location** | A place that can hold stock. Identified by a unique code. Type `WAREHOUSE`, `ZONE` or `BIN`, with an optional parent. |
 | **Product** | A stocked item identified by a unique **SKU**. |
 | **Stock level** | Quantity of a product in a location. Never negative. |
@@ -23,6 +23,7 @@ Use these terms, and only these, in scenarios, code, and API.
 ## Role permissions
 
 User accounts are managed in the identity provider, not through this API.
+A user with several roles may do anything that at least one of them allows. A user without a role is refused.
 
 | Role | User accounts | Locations | Products & stock | Orders |
 |---|---|---|---|---|

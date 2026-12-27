@@ -5,6 +5,7 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.tkhoang.oms.KeycloakContainer
+import org.hamcrest.Matchers.containsInAnyOrder
 import org.hamcrest.Matchers.startsWith
 import org.springframework.http.HttpHeaders
 import org.springframework.test.web.servlet.MockMvc
@@ -37,6 +38,21 @@ class AccessControlSteps(
     @Given("{string} has a valid access token")
     fun hasValidAccessToken(username: String) {
         tokens[username] = keycloak.accessTokenFor(username)
+    }
+
+    @Given("a user {string} has the roles {word} and {word}")
+    fun hasTwoRoles(
+        username: String,
+        firstRole: String,
+        secondRole: String,
+    ) {
+        tokens[username] = keycloak.sign(trustedClaims(username, listOf(firstRole, secondRole)).build())
+    }
+
+    @Given("a user {string} has no role")
+    fun hasNoRole(username: String) {
+        // Keycloak gives every new account technical roles, which are not ours.
+        tokens[username] = keycloak.sign(trustedClaims(username, listOf("default-roles-oms", "offline_access")).build())
     }
 
     @When("{string} asks who they are")
@@ -73,30 +89,49 @@ class AccessControlSteps(
         }
     }
 
+    @Then("the request is forbidden")
+    fun forbidden() {
+        result.andExpect { status { isForbidden() } }
+    }
+
     @Then("the API answers with username {string} and role {word}")
-    fun answersWithIdentity(
+    fun answersWithOneRole(
         username: String,
         role: String,
+    ) = assertIdentity(username, listOf(role))
+
+    @Then("the API answers with username {string} and roles {word} and {word}")
+    fun answersWithTwoRoles(
+        username: String,
+        firstRole: String,
+        secondRole: String,
+    ) = assertIdentity(username, listOf(firstRole, secondRole))
+
+    private fun assertIdentity(
+        username: String,
+        roles: List<String>,
     ) {
         result.andExpect {
             status { isOk() }
             jsonPath("$.username") { value(username) }
-            jsonPath("$.role") { value(role) }
+            jsonPath("$.roles", containsInAnyOrder(*roles.toTypedArray()))
         }
     }
 
     private fun askWith(accessToken: String) = mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
 
-    private fun trustedClaims() =
-        JWTClaimsSet
-            .Builder()
-            .issuer(keycloak.issuerUri)
-            .audience("oms-api")
-            .subject("olga-id")
-            .issueTime(minutesFromNow(-10))
-            .expirationTime(minutesFromNow(5))
-            .claim("preferred_username", "olga")
-            .claim("realm_access", mapOf("roles" to listOf("OPERATOR")))
+    private fun trustedClaims(
+        username: String = "olga",
+        roles: List<String> = listOf("OPERATOR"),
+    ) = JWTClaimsSet
+        .Builder()
+        .issuer(keycloak.issuerUri)
+        .audience("oms-api")
+        .subject("$username-id")
+        .issueTime(minutesFromNow(-10))
+        .expirationTime(minutesFromNow(5))
+        .claim("preferred_username", username)
+        .claim("realm_access", mapOf("roles" to roles))
 
     private fun minutesFromNow(minutes: Long) = Date.from(Instant.now().plus(Duration.ofMinutes(minutes)))
 
