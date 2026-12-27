@@ -11,6 +11,7 @@ import com.nimbusds.jwt.SignedJWT
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
 import org.springframework.test.context.DynamicPropertyRegistrar
 import org.springframework.util.LinkedMultiValueMap
 import org.springframework.web.client.RestClient
@@ -71,6 +72,24 @@ class KeycloakContainer : GenericContainer<KeycloakContainer>(DockerImageName.pa
                 .body(JsonNode::class.java)
         return checkNotNull(accounts).size() > 0
     }
+
+    fun openLoginPage(): ResponseEntity<String> = openPage("auth")
+
+    fun openRegistrationPage(): ResponseEntity<String> = openPage("registrations")
+
+    /** Opens a page as an anonymous browser would, through Keycloak's built-in account application. */
+    private fun openPage(page: String): ResponseEntity<String> =
+        RestClient
+            .create()
+            .get()
+            .uri(
+                "$issuerUri/protocol/openid-connect/$page?client_id=account-console&response_type=code&scope=openid" +
+                    "&redirect_uri={redirectUri}&code_challenge_method=S256&code_challenge={challenge}",
+                "$issuerUri/account/",
+                "a".repeat(43),
+            ).retrieve()
+            .onStatus({ it.isError }) { _, _ -> }
+            .toEntity(String::class.java)
 
     fun sign(claims: JWTClaimsSet): String =
         SignedJWT(JWSHeader(JWSAlgorithm.RS256), claims).apply { sign(RSASSASigner(testKey)) }.serialize()

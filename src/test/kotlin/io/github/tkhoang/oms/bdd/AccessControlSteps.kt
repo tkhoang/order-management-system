@@ -8,6 +8,8 @@ import io.github.tkhoang.oms.KeycloakContainer
 import org.hamcrest.Matchers.containsInAnyOrder
 import org.hamcrest.Matchers.startsWith
 import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
@@ -17,7 +19,9 @@ import java.time.Instant
 import java.util.Base64
 import java.util.Date
 import java.util.UUID
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class AccessControlSteps(
     private val mockMvc: MockMvc,
@@ -28,6 +32,8 @@ class AccessControlSteps(
     private val tokens = mutableMapOf<String, String>()
     private lateinit var result: ResultActionsDsl
     private var accountCreation: AccountCreation? = null
+    private lateinit var loginPage: ResponseEntity<String>
+    private lateinit var registrationPage: ResponseEntity<String>
 
     @Given("the following users exist:")
     fun usersExist(users: List<Map<String, String>>) {
@@ -96,6 +102,20 @@ class AccessControlSteps(
         val newUsername = "new-${UUID.randomUUID()}"
         val status = keycloak.createAccount(actor, newUsername)
         accountCreation = AccountCreation(status, keycloak.accountExists(newUsername))
+    }
+
+    @When("a visitor looks for a way to sign up")
+    fun looksForSignUp() {
+        loginPage = keycloak.openLoginPage()
+        registrationPage = keycloak.openRegistrationPage()
+    }
+
+    @Then("self-registration is not available")
+    fun selfRegistrationUnavailable() {
+        val login = loginPage.body.orEmpty()
+        assertContains(login, "kc-form-login", message = "The login page should be displayed")
+        assertFalse("login-actions/registration" in login, "The login page should not offer to sign up")
+        assertEquals(HttpStatus.BAD_REQUEST, registrationPage.statusCode, "Registration page")
     }
 
     @Then("the request is accepted")

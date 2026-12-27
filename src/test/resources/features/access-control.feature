@@ -59,7 +59,6 @@ Feature: Access control
       | olga   | forbidden |
       | victor | forbidden |
 
-  @wip
   Scenario: Visitors cannot create their own account
     When a visitor looks for a way to sign up
     Then self-registration is not available
