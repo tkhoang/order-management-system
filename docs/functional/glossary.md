@@ -1,0 +1,27 @@
+# Glossary
+
+Use these terms, and only these, in scenarios, code, and API.
+
+| Term | Definition |
+|---|---|
+| **User** | A person who authenticates to the API. Has exactly one role. |
+| **Role** | `ADMIN`, `MANAGER`, `OPERATOR` or `VIEWER`. Defines allowed actions. |
+| **Location** | A place that can hold stock. Identified by a unique code. Type `WAREHOUSE`, `ZONE` or `BIN`, with an optional parent. |
+| **Product** | A stocked item identified by a unique **SKU**. |
+| **Stock level** | Quantity of a product in a location. Never negative. |
+| **Stock movement** | A recorded change of stock: receipt, removal or transfer. |
+| **Reservation** | Stock set aside for a CREATED order. Not available for other orders. |
+| **Order** | A request to ship products from one location to a recipient. |
+| **Order line** | A product and a positive quantity within an order. |
+| **Recipient** | Name and delivery address of an order. |
+| **Order status** | `CREATED`, `SHIPPED`, `DELIVERED` (final) or `CANCELLED` (final). |
+| **Audit log** | Who did which write action, on what, and when. |
+
+## Role permissions
+
+| Role | Users | Locations | Products & stock | Orders |
+|---|---|---|---|---|
+| ADMIN | CRUD | CRUD | CRUD | All |
+| MANAGER | Read | CRUD | CRUD | All |
+| OPERATOR | – | Read | Read + stock movements | Create, ship, deliver, cancel |
+| VIEWER | – | Read | Read | Read |
