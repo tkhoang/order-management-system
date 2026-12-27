@@ -1,5 +1,13 @@
 package io.github.tkhoang.oms
 
+import com.github.dockerjava.api.command.InspectContainerResponse
+import com.nimbusds.jose.JWSAlgorithm
+import com.nimbusds.jose.JWSHeader
+import com.nimbusds.jose.crypto.RSASSASigner
+import com.nimbusds.jose.jwk.RSAKey
+import com.nimbusds.jose.jwk.gen.RSAKeyGenerator
+import com.nimbusds.jwt.JWTClaimsSet
+import com.nimbusds.jwt.SignedJWT
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.MediaType
@@ -11,11 +19,14 @@ import org.testcontainers.containers.wait.strategy.Wait
 import org.testcontainers.utility.DockerImageName
 import org.testcontainers.utility.MountableFile
 import tools.jackson.databind.JsonNode
+import java.util.Base64
 
 /** Real Keycloak loaded with the same realm file as local development. */
 class KeycloakContainer : GenericContainer<KeycloakContainer>(DockerImageName.parse("quay.io/keycloak/keycloak:26.8.4")) {
     init {
         withCommand("start-dev", "--import-realm")
+        withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", ADMIN)
+        withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", ADMIN)
         withCopyFileToContainer(
             MountableFile.forHostPath("keycloak/oms-realm.json"),
             "/opt/keycloak/data/import/oms-realm.json",
@@ -24,22 +35,68 @@ class KeycloakContainer : GenericContainer<KeycloakContainer>(DockerImageName.pa
         waitingFor(Wait.forHttp("/realms/oms/.well-known/openid-configuration").forPort(HTTP_PORT))
     }
 
-    val issuerUri: String
-        get() = "http://$host:${getMappedPort(HTTP_PORT)}/realms/oms"
+    /** Trusted by the realm, so that tests can sign tokens which are valid except for one chosen defect. */
+    private val testKey: RSAKey = RSAKeyGenerator(2048).generate()
 
-    fun accessTokenFor(username: String): String {
+    private val baseUrl: String
+        get() = "http://$host:${getMappedPort(HTTP_PORT)}"
+
+    val issuerUri: String
+        get() = "$baseUrl/realms/oms"
+
+    fun accessTokenFor(username: String): String = requestToken("oms", "oms-dev", username, "$username-dev-only")
+
+    fun sign(claims: JWTClaimsSet): String =
+        SignedJWT(JWSHeader(JWSAlgorithm.RS256), claims).apply { sign(RSASSASigner(testKey)) }.serialize()
+
+    override fun containerIsStarted(containerInfo: InspectContainerResponse) = trustTestKey()
+
+    private fun trustTestKey() {
+        val privateKey = Base64.getEncoder().encodeToString(testKey.toPrivateKey().encoded)
+        val keyProvider =
+            mapOf(
+                "name" to "test-key",
+                "providerId" to "rsa",
+                "providerType" to "org.keycloak.keys.KeyProvider",
+                "config" to
+                    mapOf(
+                        "privateKey" to listOf(privateKey),
+                        "algorithm" to listOf("RS256"),
+                        "enabled" to listOf("true"),
+                        "active" to listOf("true"),
+                        // Lower than the realm's own key, which keeps signing Keycloak's tokens.
+                        "priority" to listOf("0"),
+                    ),
+            )
+        RestClient
+            .create()
+            .post()
+            .uri("$baseUrl/admin/realms/oms/components")
+            .headers { it.setBearerAuth(requestToken("master", "admin-cli", ADMIN, ADMIN)) }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(keyProvider)
+            .retrieve()
+            .toBodilessEntity()
+    }
+
+    private fun requestToken(
+        realm: String,
+        clientId: String,
+        username: String,
+        password: String,
+    ): String {
         val form =
             LinkedMultiValueMap<String, String>().apply {
                 add("grant_type", "password")
-                add("client_id", "oms-dev")
+                add("client_id", clientId)
                 add("username", username)
-                add("password", "$username-dev-only")
+                add("password", password)
             }
         val response =
             RestClient
                 .create()
                 .post()
-                .uri("$issuerUri/protocol/openid-connect/token")
+                .uri("$baseUrl/realms/$realm/protocol/openid-connect/token")
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(form)
                 .retrieve()
@@ -49,6 +106,7 @@ class KeycloakContainer : GenericContainer<KeycloakContainer>(DockerImageName.pa
 
     private companion object {
         const val HTTP_PORT = 8080
+        const val ADMIN = "admin"
     }
 }
 

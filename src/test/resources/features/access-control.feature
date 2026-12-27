@@ -27,7 +27,6 @@ Feature: Access control
     When someone asks who they are without an access token
     Then the request is refused as unauthenticated
 
-  @wip
   Scenario Outline: An access token that cannot be trusted is refused
     When someone asks who they are with an access token that <defect>
     Then the request is refused as unauthenticated
