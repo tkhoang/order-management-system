@@ -6,6 +6,9 @@ Use these terms, and only these, in scenarios, code, and API.
 |---|---|
 | **User** | A person who authenticates to the API. Has exactly one role. |
 | **Role** | `ADMIN`, `MANAGER`, `OPERATOR` or `VIEWER`. Defines allowed actions. |
+| **User account** | A user's identity, credentials and role, held by the identity provider. Created only by an `ADMIN`. |
+| **Identity provider** | The service that holds user accounts, handles login and issues access tokens (Keycloak). |
+| **Access token** | Short-lived signed proof of a user's identity and role, sent with each API request. |
 | **Location** | A place that can hold stock. Identified by a unique code. Type `WAREHOUSE`, `ZONE` or `BIN`, with an optional parent. |
 | **Product** | A stocked item identified by a unique **SKU**. |
 | **Stock level** | Quantity of a product in a location. Never negative. |
@@ -19,9 +22,11 @@ Use these terms, and only these, in scenarios, code, and API.
 
 ## Role permissions
 
-| Role | Users | Locations | Products & stock | Orders |
+User accounts are managed in the identity provider, not through this API.
+
+| Role | User accounts | Locations | Products & stock | Orders |
 |---|---|---|---|---|
 | ADMIN | CRUD | CRUD | CRUD | All |
-| MANAGER | Read | CRUD | CRUD | All |
+| MANAGER | – | CRUD | CRUD | All |
 | OPERATOR | – | Read | Read + stock movements | Create, ship, deliver, cancel |
 | VIEWER | – | Read | Read | Read |

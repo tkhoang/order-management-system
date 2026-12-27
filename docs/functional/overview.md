@@ -4,7 +4,7 @@
 A REST API to manage products stored in locations and to track orders until delivery, with role-based access control.
 
 ## In scope (V1)
-- Access control: authentication (JWT), four roles, per-location restrictions, audit log.
+- Access control: authentication (JWT issued by Keycloak), user accounts managed in Keycloak, four roles, per-location restrictions, audit log.
 - Locations: warehouse → zone → bin hierarchy.
 - Products and stock: catalogue, stock per (product, location), movements history.
 - Orders: lifecycle CREATED → SHIPPED → DELIVERED, or CREATED → CANCELLED; stock reservation.
