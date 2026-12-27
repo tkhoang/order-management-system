@@ -1,8 +1,13 @@
-# Order Management System
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/jef-logo-dark.svg">
+  <img src="docs/assets/jef-logo-light.svg" alt="JËF" height="110">
+</picture>
+
+# Jëf – Order Management System
 
 [![CI](https://github.com/tkhoang/order-management-system/actions/workflows/ci.yml/badge.svg)](https://github.com/tkhoang/order-management-system/actions/workflows/ci.yml)
 
-A personal project: an order management REST API (access control, storage locations, products and stock, orders), built with AI-assisted coding, behaviour-driven development and continuous integration.
+*Jëf* means "to act" in Wolof. A personal project: an order management REST API (access control, storage locations, products and stock, orders), built with AI-assisted coding, behaviour-driven development and continuous integration.
 
 ## Documentation
 - **Functional spec**: executable Gherkin scenarios, see [docs/functional](docs/functional/README.md).
