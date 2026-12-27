@@ -4,6 +4,8 @@ import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.tkhoang.oms.KeycloakContainer
+import org.hamcrest.Matchers.startsWith
+import org.springframework.http.HttpHeaders
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
@@ -36,6 +38,19 @@ class AccessControlSteps(
     @When("{string} asks who they are")
     fun asksWhoTheyAre(username: String) {
         result = mockMvc.get("/me") { headers { setBearerAuth(tokens.getValue(username)) } }
+    }
+
+    @When("someone asks who they are without an access token")
+    fun asksWithoutAccessToken() {
+        result = mockMvc.get("/me")
+    }
+
+    @Then("the request is refused as unauthenticated")
+    fun refusedAsUnauthenticated() {
+        result.andExpect {
+            status { isUnauthorized() }
+            header { string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer")) }
+        }
     }
 
     @Then("the API answers with username {string} and role {word}")

@@ -23,7 +23,6 @@ Feature: Access control
       | olga   | OPERATOR |
       | victor | VIEWER   |
 
-  @wip
   Scenario: A request without an access token is refused
     When someone asks who they are without an access token
     Then the request is refused as unauthenticated
