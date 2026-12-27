@@ -46,6 +46,32 @@ class KeycloakContainer : GenericContainer<KeycloakContainer>(DockerImageName.pa
 
     fun accessTokenFor(username: String): String = requestToken("oms", "oms-dev", username, "$username-dev-only")
 
+    /** Creates an account the way the admin console does, on behalf of [actor], and returns the HTTP status. */
+    fun createAccount(
+        actor: String,
+        newUsername: String,
+    ): Int =
+        RestClient
+            .create()
+            .post()
+            .uri("$baseUrl/admin/realms/oms/users")
+            .headers { it.setBearerAuth(requestToken("oms", "admin-cli", actor, "$actor-dev-only")) }
+            .contentType(MediaType.APPLICATION_JSON)
+            .body(mapOf("username" to newUsername, "enabled" to true))
+            .exchange { _, response -> response.statusCode.value() }
+
+    fun accountExists(username: String): Boolean {
+        val accounts =
+            RestClient
+                .create()
+                .get()
+                .uri("$baseUrl/admin/realms/oms/users?exact=true&username={username}", username)
+                .headers { it.setBearerAuth(requestToken("master", "admin-cli", ADMIN, ADMIN)) }
+                .retrieve()
+                .body(JsonNode::class.java)
+        return checkNotNull(accounts).size() > 0
+    }
+
     fun sign(claims: JWTClaimsSet): String =
         SignedJWT(JWSHeader(JWSAlgorithm.RS256), claims).apply { sign(RSASSASigner(testKey)) }.serialize()
 

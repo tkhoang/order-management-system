@@ -48,7 +48,6 @@ Feature: Access control
     When "nina" asks who they are
     Then the request is forbidden
 
-  @wip
   Scenario Outline: Only an administrator can create a user account
     When "<user>" tries to create a user account
     Then the request is <outcome>

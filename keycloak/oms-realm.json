@@ -7,7 +7,16 @@
     "realm": [
       {
         "name": "ADMIN",
-        "description": "Manages user accounts and everything else"
+        "description": "Manages user accounts and everything else",
+        "composite": true,
+        "composites": {
+          "client": {
+            "realm-management": [
+              "manage-users",
+              "view-users"
+            ]
+          }
+        }
       },
       {
         "name": "MANAGER",

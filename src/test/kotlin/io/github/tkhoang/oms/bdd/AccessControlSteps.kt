@@ -16,6 +16,7 @@ import java.time.Duration
 import java.time.Instant
 import java.util.Base64
 import java.util.Date
+import java.util.UUID
 import kotlin.test.assertEquals
 
 class AccessControlSteps(
@@ -26,6 +27,7 @@ class AccessControlSteps(
     private val omsRoles = setOf("ADMIN", "MANAGER", "OPERATOR", "VIEWER")
     private val tokens = mutableMapOf<String, String>()
     private lateinit var result: ResultActionsDsl
+    private var accountCreation: AccountCreation? = null
 
     @Given("the following users exist:")
     fun usersExist(users: List<Map<String, String>>) {
@@ -89,9 +91,22 @@ class AccessControlSteps(
         }
     }
 
+    @When("{string} tries to create a user account")
+    fun triesToCreateAccount(actor: String) {
+        val newUsername = "new-${UUID.randomUUID()}"
+        val status = keycloak.createAccount(actor, newUsername)
+        accountCreation = AccountCreation(status, keycloak.accountExists(newUsername))
+    }
+
+    @Then("the request is accepted")
+    fun accepted() {
+        assertEquals(AccountCreation(status = 201, accountExists = true), accountCreation)
+    }
+
     @Then("the request is forbidden")
     fun forbidden() {
-        result.andExpect { status { isForbidden() } }
+        accountCreation?.let { assertEquals(AccountCreation(status = 403, accountExists = false), it) }
+            ?: result.andExpect { status { isForbidden() } }
     }
 
     @Then("the API answers with username {string} and role {word}")
@@ -154,4 +169,9 @@ class AccessControlSteps(
             .filter { it in omsRoles }
             .toSet()
     }
+
+    private data class AccountCreation(
+        val status: Int,
+        val accountExists: Boolean,
+    )
 }
