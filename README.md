@@ -16,7 +16,7 @@ Kotlin · Spring Boot 4 · PostgreSQL 17 · Flyway · Cucumber · JUnit · Testc
 Requirements: JDK 21 and Docker.
 
 ```bash
-docker compose up -d          # PostgreSQL on port 5432
+docker compose up -d          # PostgreSQL on port 5432, Keycloak on http://localhost:8081
 ./gradlew bootRun             # API on http://localhost:8080
 curl localhost:8080/actuator/health
 ```

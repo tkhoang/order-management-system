@@ -5,6 +5,11 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/oms}
     username: ${DB_USER:oms}
     password: ${DB_PASSWORD:oms}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER_URI:http://localhost:8081/realms/oms}
 
 management:
   endpoints:

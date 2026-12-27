@@ -11,7 +11,6 @@ Feature: Access control
       | olga     | OPERATOR |
       | victor   | VIEWER   |
 
-  @wip
   Scenario Outline: An authenticated user is recognised with their role
     Given "<user>" has a valid access token
     When "<user>" asks who they are

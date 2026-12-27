@@ -14,5 +14,17 @@ services:
       interval: 5s
       retries: 10
 
+  # Development only: in-container storage, demo users and well-known passwords.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./keycloak/oms-realm.json:/opt/keycloak/data/import/oms-realm.json:ro
+
 volumes:
   pgdata:
