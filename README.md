@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/jef-logo-dark.svg">
-  <img src="docs/assets/jef-logo-light.svg" alt="JËF" height="240">
+  <img src="docs/assets/jef-logo-light.svg" alt="JËF" height="110">
 </picture>
 
 # Jëf – Order Management System
