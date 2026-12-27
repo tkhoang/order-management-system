@@ -1,0 +1,132 @@
+{
+  "realm": "oms",
+  "enabled": true,
+  "registrationAllowed": false,
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Manages user accounts and everything else",
+        "composite": true,
+        "composites": {
+          "client": {
+            "realm-management": [
+              "manage-users",
+              "view-users"
+            ]
+          }
+        }
+      },
+      {
+        "name": "MANAGER",
+        "description": "Manages locations, products, stock and orders"
+      },
+      {
+        "name": "OPERATOR",
+        "description": "Moves stock and processes orders"
+      },
+      {
+        "name": "VIEWER",
+        "description": "Read-only access"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "oms-dev",
+      "name": "OMS development client",
+      "description": "Development and tests only: gets tokens with a username and password",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "oms-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "oms-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "email": "alice@example.com",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "alice-dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADMIN"
+      ]
+    },
+    {
+      "username": "marc",
+      "enabled": true,
+      "email": "marc@example.com",
+      "emailVerified": true,
+      "firstName": "Marc",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "marc-dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "MANAGER"
+      ]
+    },
+    {
+      "username": "olga",
+      "enabled": true,
+      "email": "olga@example.com",
+      "emailVerified": true,
+      "firstName": "Olga",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "olga-dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "OPERATOR"
+      ]
+    },
+    {
+      "username": "victor",
+      "enabled": true,
+      "email": "victor@example.com",
+      "emailVerified": true,
+      "firstName": "Victor",
+      "lastName": "Demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "victor-dev-only",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "VIEWER"
+      ]
+    }
+  ]
+}

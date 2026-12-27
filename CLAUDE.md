@@ -22,7 +22,7 @@
 - Keep each change small: one scenario or one module per commit.
 
 ## Commands
-- `docker compose up -d` – local PostgreSQL
+- `docker compose up -d` – local PostgreSQL and Keycloak
 - `./gradlew bootRun` – run the API
 - `./gradlew build` – lint is separate: `./gradlew ktlintCheck`
 - `./gradlew test --tests '*CucumberSuite'` – BDD scenarios only
