@@ -4,6 +4,7 @@ import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.tkhoang.oms.KeycloakContainer
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -14,11 +15,12 @@ class RequestLogSteps(
     private val logs: CapturedLogs,
 ) {
     private lateinit var line: String
+    private lateinit var response: ResultActionsDsl
 
     @When("{string} sends a request to view their identity")
     fun viewsIdentity(username: String) {
         val accessToken = keycloak.accessTokenFor(username)
-        mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
+        response = mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
     }
 
     @When("someone sends a request to view their identity without an access token")
@@ -47,5 +49,12 @@ class RequestLogSteps(
     fun hasDurationAndTraceId() {
         assertContains(line, Regex(""" \d+ms$"""))
         assertContains(line, Regex("""\[[0-9a-f]{32}-[0-9a-f]{16}]"""))
+    }
+
+    @Then("the response contains the trace ID of the logged line")
+    fun responseContainsTraceId() {
+        val loggedLine = logs.lines.single { "GET /me -> 200 " in it }
+        val loggedTraceId = checkNotNull(Regex("""\[([0-9a-f]{32})-""").find(loggedLine)).groupValues[1]
+        response.andExpect { header { string("X-Trace-Id", loggedTraceId) } }
     }
 }

@@ -1,6 +1,7 @@
 package io.github.tkhoang.oms.requestlog
 
 import io.github.tkhoang.oms.access.CurrentUser
+import io.micrometer.tracing.Tracer
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
@@ -16,7 +17,9 @@ import java.time.Duration
 /** Runs after the trace is started, and before security so that refused requests are logged too. */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 100)
-class RequestLogFilter : OncePerRequestFilter() {
+class RequestLogFilter(
+    private val tracer: Tracer,
+) : OncePerRequestFilter() {
     private val requestLog = LoggerFactory.getLogger(RequestLogFilter::class.java)
     private val securityContexts = RequestAttributeSecurityContextRepository()
 
@@ -25,6 +28,8 @@ class RequestLogFilter : OncePerRequestFilter() {
         response: HttpServletResponse,
         filterChain: FilterChain,
     ) {
+        // Set first: headers can no longer change once the answer has started.
+        tracer.currentSpan()?.let { response.setHeader("X-Trace-Id", it.context().traceId()) }
         val start = System.nanoTime()
         filterChain.doFilter(request, response)
         val entry =

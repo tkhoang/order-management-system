@@ -20,7 +20,6 @@ Feature: Request log
     Then the request log has one line with the method GET, the path "/me" and the status 401
     And that line names no user
 
-  @wip
   Scenario: The caller receives the trace ID
     When "olga" sends a request to view their identity
     Then the response contains the trace ID of the logged line
