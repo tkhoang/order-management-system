@@ -1,0 +1,23 @@
+meta {
+  name: Create an organization inside another one
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{apiUrl}}/organizations
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code": "W-FR",
+    "name": "W France",
+    "parentCode": "W"
+  }
+}
+
+docs {
+  201 as Alice, once the organization W exists.
+}

@@ -1,0 +1,16 @@
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  # OMS API
+  1. Start the programs: `docker compose up -d`, then `./gradlew bootRun`.
+  2. Select the **local** environment.
+  3. Send one request of the **Log in** folder. Every other request then acts as that user.
+
+  The access token lasts 5 minutes. If you get a 401, log in again.
+}

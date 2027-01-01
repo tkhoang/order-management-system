@@ -1,0 +1,15 @@
+meta {
+  name: Health
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{apiUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+docs {
+  The only request that needs no access token.
+}
