@@ -26,5 +26,32 @@ services:
     volumes:
       - ./keycloak/oms-realm.json:/opt/keycloak/data/import/oms-realm.json:ro
 
+  # Optional, with: docker compose --profile app up -d --build
+  api:
+    profiles: ["app"]
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/oms
+      # Tokens are issued for localhost:8081, but the signing keys are fetched inside the Docker network.
+      OIDC_ISSUER_URI: http://localhost:8081/realms/oms
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/oms/protocol/openid-connect/certs
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Live logs on http://localhost:8082. The Docker socket gives control over Docker: never expose this service.
+  dozzle:
+    profiles: ["app"]
+    image: amir20/dozzle:v11.6.7
+    environment:
+      DOZZLE_FILTER: label=com.docker.compose.project=order-management-system
+      DOZZLE_NO_ANALYTICS: "true"
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
 volumes:
   pgdata:

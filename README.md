@@ -26,6 +26,13 @@ docker compose up -d          # PostgreSQL on port 5432, Keycloak on http://loca
 curl localhost:8080/actuator/health
 ```
 
+To run the API in Docker instead, with live logs in [Dozzle](https://dozzle.dev) on http://localhost:8082:
+
+```bash
+./gradlew bootJar
+docker compose --profile app up -d --build
+```
+
 ## Tests and lint
 ```bash
 ./gradlew ktlintCheck         # lint (ktlintFormat to fix)
