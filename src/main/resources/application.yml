@@ -14,6 +14,11 @@ spring:
           audiences: oms-api
 
 management:
+  # Nothing is exported until a monitoring tool exists (ADR 0007).
+  otlp:
+    metrics:
+      export:
+        enabled: false
   endpoints:
     web:
       exposure:

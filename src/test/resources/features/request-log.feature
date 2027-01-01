@@ -3,7 +3,6 @@ Feature: Request log
   I want a trace of every request
   So that I can understand problems and notice suspicious activity
 
-  @wip
   Scenario: A request is logged with its author and result
     When "olga" sends a request to view their identity
     Then the request log has one line with the method GET, the path "/me" and the status 200
