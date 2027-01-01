@@ -44,7 +44,7 @@ class RequestLogFilter(
         } finally {
             val duration = Duration.ofNanos(System.nanoTime() - start)
             val entry = RequestLogEntry(request.method, request.requestURI, response.status, usernameOf(request), duration)
-            requestLog.info(entry.toLine())
+            if (!isHealthCheck(request)) requestLog.info(entry.toLine())
         }
     }
 
@@ -72,6 +72,10 @@ class RequestLogFilter(
             response.writer.write(body)
         }
     }
+
+    /** Called every few seconds once deployed: logging them would hide the real requests. */
+    private fun isHealthCheck(request: HttpServletRequest) =
+        request.requestURI == "/actuator/health" || request.requestURI.startsWith("/actuator/health/")
 
     /** Security has already cleared its thread by now, but leaves the authenticated user on the request. */
     private fun usernameOf(request: HttpServletRequest): String? {

@@ -7,14 +7,19 @@ import io.cucumber.java.en.When
 import io.github.tkhoang.oms.FailingController
 import io.github.tkhoang.oms.FailingController.Companion.INTERNAL_DETAIL
 import io.github.tkhoang.oms.KeycloakContainer
+import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+import java.net.URI
 import java.time.Instant
 import java.util.Date
+import java.util.UUID
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class RequestLogSteps(
     private val mockMvc: MockMvc,
@@ -22,6 +27,7 @@ class RequestLogSteps(
     private val logs: CapturedLogs,
 ) {
     private lateinit var line: String
+    private lateinit var secret: String
     private lateinit var failingPath: String
     private lateinit var response: ResultActionsDsl
 
@@ -79,6 +85,62 @@ class RequestLogSteps(
 
     private fun returnedTraceId() = checkNotNull(response.andReturn().response.getHeader("X-Trace-Id"))
 
+    @When("{string} sends a request containing {}")
+    fun sendsSecret(
+        username: String,
+        content: String,
+    ) {
+        val accessToken = keycloak.accessTokenFor(username)
+        secret = if (content == "an access token") accessToken else "secret-${UUID.randomUUID()}"
+        when (content) {
+            "an access token" -> {
+                mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
+            }
+
+            // A value of the wrong type: libraries like to quote it in their error messages.
+            "a request body" -> {
+                mockMvc.post("/quantity") {
+                    headers { setBearerAuth(accessToken) }
+                    contentType = MediaType.APPLICATION_JSON
+                    this.content = """{"quantity": "$secret"}"""
+                }
+            }
+
+            "a query parameter" -> {
+                mockMvc.get("/me?password={secret}", secret) { headers { setBearerAuth(accessToken) } }
+            }
+
+            else -> {
+                error("Unknown content: $content")
+            }
+        }
+    }
+
+    @Then("that content does not appear in the logs")
+    fun secretIsNotLogged() {
+        assertTrue(logs.lines.any { " user=alice " in it }, "The request itself should be logged")
+        assertEquals(emptyList(), logs.entries.filter { secret in it })
+    }
+
+    @When("someone sends a request whose path contains a line break")
+    fun sendsLineBreak() {
+        mockMvc.get(URI.create("/me%0A$FORGED_LINE%0D$FORGED_LINE"))
+    }
+
+    @Then("the logs contain no line written by the caller")
+    fun noForgedLine() {
+        assertTrue(logs.lines.any { FORGED_LINE in it }, "The request itself should be logged")
+        assertEquals(emptyList(), logs.entries.flatMap { it.split('\n', '\r') }.filter { it.startsWith(FORGED_LINE) })
+    }
+
+    @When("the service health is checked")
+    fun checksHealth() {
+        mockMvc.get("/actuator/health").andExpect { status { isOk() } }
+    }
+
+    @Then("the request log has no line for that check")
+    fun healthCheckIsNotLogged() = assertEquals(emptyList(), logs.lines.filter { "/actuator/health" in it })
+
     @When("someone sends a request to view their identity without an access token")
     fun viewsIdentityAnonymously() {
         mockMvc.get("/me")
@@ -112,5 +174,9 @@ class RequestLogSteps(
         val loggedLine = logs.lines.single { "GET /me -> 200 " in it }
         val loggedTraceId = checkNotNull(Regex("""\[([0-9a-f]{32})-""").find(loggedLine)).groupValues[1]
         response.andExpect { header { string("X-Trace-Id", loggedTraceId) } }
+    }
+
+    private companion object {
+        const val FORGED_LINE = "FORGED"
     }
 }

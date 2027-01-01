@@ -45,7 +45,6 @@ Feature: Request log
     Then the logs contain the details of the error with its trace ID
     And the caller only receives a general error message and the trace ID
 
-  @wip
   Scenario: Health checks are not logged
     When the service health is checked
     Then the request log has no line for that check
