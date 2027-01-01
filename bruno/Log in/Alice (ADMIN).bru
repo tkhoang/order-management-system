@@ -1,0 +1,26 @@
+meta {
+  name: Alice (ADMIN)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{keycloakUrl}}/realms/oms/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: oms-dev
+  username: alice
+  password: alice-dev-only
+}
+
+vars:post-response {
+  accessToken: res.body.access_token
+}
+
+docs {
+  Demo account, for local development only.
+}

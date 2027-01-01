@@ -1,0 +1,23 @@
+meta {
+  name: Refused - unknown parent
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{apiUrl}}/organizations
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "code": "W-ES",
+    "name": "W Spain",
+    "parentCode": "UNKNOWN"
+  }
+}
+
+docs {
+  400 as Alice: the parent organization does not exist.
+}

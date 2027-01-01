@@ -1,0 +1,26 @@
+meta {
+  name: Olga (OPERATOR)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{keycloakUrl}}/realms/oms/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: oms-dev
+  username: olga
+  password: olga-dev-only
+}
+
+vars:post-response {
+  accessToken: res.body.access_token
+}
+
+docs {
+  Demo account, for local development only.
+}

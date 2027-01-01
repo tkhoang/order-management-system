@@ -1,0 +1,26 @@
+meta {
+  name: Marc (MANAGER)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{keycloakUrl}}/realms/oms/protocol/openid-connect/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  client_id: oms-dev
+  username: marc
+  password: marc-dev-only
+}
+
+vars:post-response {
+  accessToken: res.body.access_token
+}
+
+docs {
+  Demo account, for local development only.
+}

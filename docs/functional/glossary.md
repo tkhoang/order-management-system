@@ -18,7 +18,9 @@ Use these terms, and only these, in scenarios, code, and API.
 | **Order line** | A product and a positive quantity within an order. |
 | **Recipient** | Name and delivery address of an order. |
 | **Order status** | `CREATED`, `SHIPPED`, `DELIVERED` (final) or `CANCELLED` (final). |
-| **Audit log** | Who did which write action, on what, and when. |
+| **Audit log** | Permanent business record of who did which write action, on what, and when. |
+| **Request log** | Temporary technical record of each request: who, what, result and duration. Not a business record. |
+| **Trace ID** | Identifier shared by everything logged while handling one request. |
 
 ## Role permissions
 

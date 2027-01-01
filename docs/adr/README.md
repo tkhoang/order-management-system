@@ -13,3 +13,4 @@ Technical and architectural choices are recorded as ADRs using the [MADR](https:
 | [0003](0003-postgresql-flyway.md) | PostgreSQL with Flyway migrations | Accepted |
 | [0004](0004-bdd-tdd-immutable-tests.md) | Gherkin as living spec, TDD, immutable tests | Accepted |
 | [0005](0005-keycloak-identity-provider.md) | Keycloak as identity provider | Accepted |
+| [0007](0007-opentelemetry-observability.md) | OpenTelemetry for observability, standard output for logs | Accepted |

@@ -14,7 +14,19 @@ spring:
           audiences: oms-api
 
 management:
+  # Nothing is exported until a monitoring tool exists (ADR 0007).
+  otlp:
+    metrics:
+      export:
+        enabled: false
   endpoints:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    # Its warnings quote the request body when it cannot be read. The request log still shows the 400.
+    org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver: error
+  # Marks each line of an error, so that caller text inside a message cannot pass for a new log entry.
+  exception-conversion-word: "%replace(%wEx){'(?m)^(?=.)', '  | '}%nopex"

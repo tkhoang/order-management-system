@@ -1,0 +1,15 @@
+meta {
+  name: View an organization
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{apiUrl}}/organizations/W-FR
+  body: none
+  auth: inherit
+}
+
+docs {
+  200 for every role, 404 if it does not exist.
+}

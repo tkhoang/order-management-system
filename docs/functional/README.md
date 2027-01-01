@@ -9,6 +9,7 @@ Each `.feature` file is both the requirement and its acceptance test, so the doc
 | [`locations.feature`](../../src/test/resources/features/locations.feature) | Warehouse → zone → bin hierarchy |
 | [`products-and-stock.feature`](../../src/test/resources/features/products-and-stock.feature) | Catalogue, stock levels, movements |
 | [`order-lifecycle.feature`](../../src/test/resources/features/order-lifecycle.feature) | CREATED → SHIPPED → DELIVERED, CANCELLED |
+| [`request-log.feature`](../../src/test/resources/features/request-log.feature) | Request log and trace IDs |
 | [`health.feature`](../../src/test/resources/features/health.feature) | Service health |
 
 Scenarios tagged `@wip` are agreed but not implemented yet; they are excluded from the build until the tag is removed.

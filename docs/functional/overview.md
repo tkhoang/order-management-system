@@ -19,3 +19,4 @@ Payment, invoicing, front-end, multi-currency, carriers.
 - REST/JSON API documented with OpenAPI.
 - PostgreSQL with versioned migrations.
 - Pagination and filters (status, dates, location) on every list.
+- Every request can be followed through a request log and a trace ID.

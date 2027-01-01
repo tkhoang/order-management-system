@@ -24,6 +24,7 @@
 ## Commands
 - `docker compose up -d` – local PostgreSQL and Keycloak
 - `./gradlew bootRun` – run the API
+- `./gradlew bootJar && docker compose --profile app up -d --build` – run the API in Docker, with live logs in Dozzle on port 8082
 - `./gradlew build` – lint is separate: `./gradlew ktlintCheck`
 - `./gradlew test --tests '*CucumberSuite'` – BDD scenarios only
 
