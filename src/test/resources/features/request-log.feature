@@ -33,7 +33,6 @@ Feature: Request log
       | a request body    |
       | a query parameter |
 
-  @wip
   Scenario: A caller cannot forge a log line
     When someone sends a request whose path contains a line break
     Then the logs contain no line written by the caller
