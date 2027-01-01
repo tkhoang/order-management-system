@@ -1,11 +1,14 @@
 package io.github.tkhoang.oms.bdd
 
+import com.nimbusds.jwt.JWTClaimsSet
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
 import io.github.tkhoang.oms.KeycloakContainer
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
 import org.springframework.test.web.servlet.get
+import java.time.Instant
+import java.util.Date
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
@@ -21,6 +24,19 @@ class RequestLogSteps(
     fun viewsIdentity(username: String) {
         val accessToken = keycloak.accessTokenFor(username)
         response = mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
+    }
+
+    @When("{string}, who has no role, sends a request to view their identity")
+    fun viewsIdentityWithoutRole(username: String) {
+        val claims =
+            JWTClaimsSet
+                .Builder()
+                .issuer(keycloak.issuerUri)
+                .audience("oms-api")
+                .expirationTime(Date.from(Instant.now().plusSeconds(300)))
+                .claim("preferred_username", username)
+                .build()
+        mockMvc.get("/me") { headers { setBearerAuth(keycloak.sign(claims)) } }
     }
 
     @When("someone sends a request to view their identity without an access token")

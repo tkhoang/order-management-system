@@ -9,11 +9,10 @@ Feature: Request log
     And that line names the user "olga"
     And that line has a duration and a trace ID
 
-  @wip
   Scenario: A request refused by the access rules is logged
-    When "victor" sends a request to create an organization
-    Then the request log has one line with the method POST, the path "/organizations" and the status 403
-    And that line names the user "victor"
+    When "nina", who has no role, sends a request to view their identity
+    Then the request log has one line with the method GET, the path "/me" and the status 403
+    And that line names the user "nina"
 
   Scenario: A request without an access token is logged as anonymous
     When someone sends a request to view their identity without an access token
