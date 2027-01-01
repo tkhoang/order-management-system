@@ -21,6 +21,11 @@ class RequestLogSteps(
         mockMvc.get("/me") { headers { setBearerAuth(accessToken) } }
     }
 
+    @When("someone sends a request to view their identity without an access token")
+    fun viewsIdentityAnonymously() {
+        mockMvc.get("/me")
+    }
+
     @Then("the request log has one line with the method {word}, the path {string} and the status {int}")
     fun hasOneLine(
         method: String,
@@ -34,6 +39,9 @@ class RequestLogSteps(
 
     @Then("that line names the user {string}")
     fun namesUser(username: String) = assertContains(line, " user=$username ")
+
+    @Then("that line names no user")
+    fun namesNoUser() = assertContains(line, " user=- ")
 
     @Then("that line has a duration and a trace ID")
     fun hasDurationAndTraceId() {

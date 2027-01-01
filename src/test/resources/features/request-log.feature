@@ -15,7 +15,6 @@ Feature: Request log
     Then the request log has one line with the method POST, the path "/organizations" and the status 403
     And that line names the user "victor"
 
-  @wip
   Scenario: A request without an access token is logged as anonymous
     When someone sends a request to view their identity without an access token
     Then the request log has one line with the method GET, the path "/me" and the status 401
