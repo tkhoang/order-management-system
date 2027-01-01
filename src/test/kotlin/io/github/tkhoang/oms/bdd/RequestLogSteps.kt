@@ -1,8 +1,11 @@
 package io.github.tkhoang.oms.bdd
 
 import com.nimbusds.jwt.JWTClaimsSet
+import io.cucumber.java.en.Given
 import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
+import io.github.tkhoang.oms.FailingController
+import io.github.tkhoang.oms.FailingController.Companion.INTERNAL_DETAIL
 import io.github.tkhoang.oms.KeycloakContainer
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActionsDsl
@@ -11,6 +14,7 @@ import java.time.Instant
 import java.util.Date
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
 class RequestLogSteps(
     private val mockMvc: MockMvc,
@@ -18,6 +22,7 @@ class RequestLogSteps(
     private val logs: CapturedLogs,
 ) {
     private lateinit var line: String
+    private lateinit var failingPath: String
     private lateinit var response: ResultActionsDsl
 
     @When("{string} sends a request to view their identity")
@@ -38,6 +43,41 @@ class RequestLogSteps(
                 .build()
         mockMvc.get("/me") { headers { setBearerAuth(keycloak.sign(claims)) } }
     }
+
+    @Given("the service fails unexpectedly while handling a request")
+    fun serviceFails() {
+        failingPath = "/failure"
+    }
+
+    @When("{string} sends that request")
+    fun sendsFailingRequest(username: String) {
+        val accessToken = keycloak.accessTokenFor(username)
+        response = mockMvc.get(failingPath) { headers { setBearerAuth(accessToken) } }
+    }
+
+    @Then("the logs contain the details of the error with its trace ID")
+    fun logsExplainError() {
+        val error = logs.entries.single { INTERNAL_DETAIL in it }
+        assertContains(error, " ERROR ")
+        assertContains(error, "at ${FailingController::class.qualifiedName}.fail")
+        assertContains(error, "[${returnedTraceId()}-")
+        assertEquals(1, logs.lines.count { "GET /failure -> 500 user=alice " in it }, "Request log line")
+    }
+
+    @Then("the caller only receives a general error message and the trace ID")
+    fun callerReceivesGeneralError() {
+        response.andExpect {
+            status { isInternalServerError() }
+            jsonPath("$.detail") { value("An unexpected error occurred. Please report it with the trace ID.") }
+            jsonPath("$.traceId") { value(returnedTraceId()) }
+        }
+        val answer = response.andReturn().response.contentAsString
+        listOf(INTERNAL_DETAIL, "Exception", FailingController::class.simpleName!!).forEach {
+            assertFalse(it in answer, "The answer reveals '$it': $answer")
+        }
+    }
+
+    private fun returnedTraceId() = checkNotNull(response.andReturn().response.getHeader("X-Trace-Id"))
 
     @When("someone sends a request to view their identity without an access token")
     fun viewsIdentityAnonymously() {

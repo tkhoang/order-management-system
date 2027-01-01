@@ -20,6 +20,10 @@ class CapturedLogs {
             }
         }
 
+    /** One item per log entry: an error and its stack trace are a single entry. */
+    val entries: List<String>
+        get() = printed.toList()
+
     val lines: List<String>
         get() = printed.flatMap { it.trimEnd().lines() }
 

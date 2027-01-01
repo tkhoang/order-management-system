@@ -39,7 +39,6 @@ Feature: Request log
     When someone sends a request whose path contains a line break
     Then the logs contain no line written by the caller
 
-  @wip
   Scenario: An unexpected error is explained in the logs only
     Given the service fails unexpectedly while handling a request
     When "alice" sends that request
