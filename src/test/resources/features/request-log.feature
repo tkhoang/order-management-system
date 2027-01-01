@@ -23,7 +23,6 @@ Feature: Request log
     When "olga" sends a request to view their identity
     Then the response contains the trace ID of the logged line
 
-  @wip
   Scenario Outline: Secrets and request contents are never logged
     When "alice" sends a request containing <content>
     Then that content does not appear in the logs
